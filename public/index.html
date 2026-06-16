@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rahul's Cloud Web IDE</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #1e1e1e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        header { background: #2d2d2d; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3c3c3c; }
+        select, button { padding: 8px 15px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; font-size: 14px; }
+        select { background: #444; color: white; outline: none; }
+        button { background: #28a745; color: white; transition: 0.3s; margin-left: 10px; }
+        button:hover { background: #218838; }
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+        .editor-container { flex: 1; display: flex; flex-direction: column; border-right: 2px solid #3c3c3c; }
+        textarea { flex: 1; background: #151515; color: #a9dc76; font-family: 'Courier New', Courier, monospace; font-size: 16px; padding: 15px; border: none; resize: none; outline: none; line-height: 1.5; }
+        .output-container { flex: 1; display: flex; flex-direction: column; background: #111; }
+        .tabs { display: flex; background: #222; border-bottom: 1px solid #3c3c3c; }
+        .tab { padding: 12px 20px; cursor: pointer; background: #222; color: #aaa; font-size: 14px; transition: 0.2s; }
+        .tab.active { background: #111; color: #fff; font-weight: bold; border-top: 3px solid #007bff; }
+        .output-screen { flex: 1; padding: 15px; overflow-y: auto; font-family: monospace; font-size: 15px; background: #0c0c0c; }
+        #web-preview { width: 100%; height: 100%; border: none; background: white; display: none; }
+        #terminal-out { color: #66d9ef; white-space: pre-wrap; word-break: break-all; }
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .editor-container { flex: 1; border-right: none; border-bottom: 2px solid #3c3c3c; }
+            .output-container { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2 style="font-size: 18px; color: #00FF41; font-family: monospace;">⚡ RAHUL.IDE v1.0</h2>
+        <div>
+            <select id="language-select" onchange="changeLanguage()">
+                <option value="html">HTML / CSS / JS</option>
+                <option value="java">Java</option>
+                <option value="json">JSON</option>
+            </select>
+            <button onclick="runCode()">Run Code 🚀</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="editor-container">
+            <textarea id="code-editor" placeholder="Apna code yahan likho..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </div>
+
+        <div class="output-container">
+            <div class="tabs">
+                <div class="tab active" id="tab-terminal" onclick="switchTab('terminal')">Terminal Output</div>
+                <div class="tab" id="tab-preview" onclick="switchTab('preview')">Web Preview</div>
+            </div>
+            <div class="output-screen">
+                <pre id="terminal-out">Code run karne ke baad output yahan dikhega bhai...</pre>
+                <iframe id="web-preview"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Starter template codes for all languages
+        const defaultCode = {
+            html: `<!DOCTYPE html>\n<html>\n<head>\n<style>\n  body { background: #222; color: #fff; text-align: center; font-family: sans-serif; padding-top: 50px; }\n  h1 { color: #00FF41; }\n</style>\n</head>\n<body>\n  <h1>Makkhan HTML Preview Chal Raha Hai!</h1>\n  <p>Apna CSS aur JS yahan test karo.</p>\n</body>\n</html>`,
+            java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello World from Render Linux Server!");\n        System.out.println("Rahul's Custom Java compiler is active.");\n    }\n}`,
+            json: `{\n  "status": "active",\n  "project": "All-In-One Web IDE",\n  "owner": "Rahul",\n  "supported_languages": ["Java", "HTML", "CSS", "JSON"]\n}`
+        };
+
+        const editor = document.getElementById('code-editor');
+        const langSelect = document.getElementById('language-select');
+        const terminal = document.getElementById('terminal-out');
+        const preview = document.getElementById('web-preview');
+
+        // Initial launch configuration
+        editor.value = defaultCode.html;
+
+        function changeLanguage() {
+            const lang = langSelect.value;
+            editor.value = defaultCode[lang];
+            if(lang === 'html') {
+                switchTab('preview');
+            } else {
+                switchTab('terminal');
+            }
+        }
+
+        function switchTab(type) {
+            document.getElementById('tab-terminal').classList.remove('active');
+            document.getElementById('tab-preview').classList.remove('active');
+            if(type === 'terminal') {
+                document.getElementById('tab-terminal').classList.add('active');
+                terminal.style.display = 'block';
+                preview.style.display = 'none';
+            } else {
+                document.getElementById('tab-preview').classList.add('active');
+                terminal.style.display = 'none';
+                preview.style.display = 'block';
+            }
+        }
+
+        async function runCode() {
+            const lang = langSelect.value;
+            const code = editor.value;
+
+            if (lang === 'html') {
+                switchTab('preview');
+                const dst = preview.contentDocument || preview.contentWindow.document;
+                dst.open();
+                dst.write(code);
+                dst.close();
+            } 
+            else if (lang === 'json') {
+                switchTab('terminal');
+                try {
+                    const parsed = JSON.parse(code);
+                    terminal.textContent = "✓ Valid JSON Structure:\n\n" + JSON.stringify(parsed, null, 4);
+                } catch(e) {
+                    terminal.textContent = "✕ Invalid JSON format! Error: " + e.message;
+                }
+            } 
+            else if (lang === 'java') {
+                switchTab('terminal');
+                terminal.textContent = "Compiling and running Java code on Render Server... Please wait.";
+                
+                try {
+                    const response = await fetch('/run-java', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code })
+                    });
+                    const data = await response.json();
+                    terminal.textContent = data.output;
+                } catch (err) {
+                    terminal.textContent = "Error: Backend server se reply nahi aaya!";
+                }
+            }
+        }
+    </script>
+</body>
+  </html>
