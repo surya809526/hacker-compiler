@@ -1,0 +1,12 @@
+{
+  "name": "cloud-ide",
+  "version": "1.0.0",
+  "description": "All-In-One Cloud Web IDE by Rahul",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
